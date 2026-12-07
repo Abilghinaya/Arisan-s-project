@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARISAN PBO - Manajemen Arisan</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand brand-serif">ARISAN PBO</div>
+        <nav class="nav-menu">
+          <button class="nav-item active" data-tab="beranda" onclick="switchTab('beranda')">Beranda</button>
+          <button class="nav-item" data-tab="undian" onclick="switchTab('undian')">Undian</button>
+          <button class="nav-item" data-tab="laporan" onclick="switchTab('laporan')">Laporan</button>
+        </nav>
+        <div class="sidebar-note">
+          Data tersimpan di PostgreSQL
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-sidebar-sub" onclick="resetDemoData()">Reset Data Demo</button>
+        <a href="{{ url_for('logout') }}" class="btn-sidebar-sub">Keluar ({{ username }})</a>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-area">
+      <!-- VIEW 1: BERANDA -->
+      <section id="view-beranda" class="tab-view">
+        <div class="hero-banner">
+          <div class="hero-row">
+            <div>
+              <h1 id="arisan-title" class="brand-serif">Arisan Keluarga</h1>
+              <p id="arisan-pengurus">Pengurus: Ani (Ketua)</p>
+            </div>
+            <span id="arisan-status" class="status-pill">Memuat...</span>
+          </div>
+        </div>
+
+        <div class="content-body">
+          <div class="cards-grid-4">
+            <div class="stat-card">
+              <div class="stat-label">Putaran</div>
+              <div id="stat-putaran" class="stat-value">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Iuran</div>
+              <div id="stat-iuran" class="stat-value">Rp0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total pot</div>
+              <div id="stat-pot" class="stat-value">Rp0</div>
+            </div>
+            <div id="card-belum-setor" class="stat-card alert-card">
+              <div class="stat-label">Belum setor</div>
+              <div id="stat-belum-setor" class="stat-value">-</div>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <h2 class="brand-serif">Anggota</h2>
+            <button id="btn-tambah-anggota" class="btn-primary btn-sm" onclick="bukaModalAnggota()">Tambah anggota</button>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nama</th>
+                    <th>Umur</th>
+                    <th id="th-setoran-putaran">Setoran putaran -</th>
+                    <th>Total setoran</th>
+                    <th>Status menang</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-anggota"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: UNDIAN -->
+      <section id="view-undian" class="tab-view" style="display: none;">
+        <div class="content-body">
+          <h1 id="undian-title" class="page-title brand-serif">Undian</h1>
+          <div id="undian-status-banner" class="alert-banner"></div>
+
+          <div class="undian-grid">
+            <div class="panel-box">
+              <div>
+                <h3 class="brand-serif" style="margin-bottom: 12px;">Cara memilih</h3>
+                <label class="radio-option">
+                  <input type="radio" name="metode-undian" value="acak" checked />
+                  <span>Acak</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="metode-undian" value="urutan_tetap" />
+                  <span>Urutan tetap (ID terkecil)</span>
+                </label>
+
+                <h3 class="brand-serif" style="margin-top: 22px;">Kandidat (belum menang)</h3>
+                <div id="list-kandidat" class="chip-list"></div>
+              </div>
+
+              <button id="btn-jalankan-undian" class="btn-primary btn-block" onclick="jalankanUndian()">
+                Jalankan undian
+              </button>
+            </div>
+
+            <div class="panel-box winner-box">
+              <div id="winner-avatar" class="winner-circle">?</div>
+              <h2 id="winner-name" class="brand-serif" style="margin-bottom: 6px;">Pemenang akan muncul di sini</h2>
+              <p id="winner-payout" class="winner-sub">Pencairan: Rp0</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LAPORAN KAS -->
+      <section id="view-laporan" class="tab-view" style="display: none;">
+        <div class="content-body">
+          <h1 class="page-title brand-serif">Laporan Kas</h1>
+
+          <div class="cards-grid-4">
+            <div class="stat-card">
+              <div class="stat-label">Total setoran</div>
+              <div id="lap-total-setoran" class="stat-value">Rp0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total pencairan</div>
+              <div id="lap-total-pencairan" class="stat-value">Rp0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Saldo kas</div>
+              <div id="lap-saldo" class="stat-value">Rp0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Pemenang</div>
+              <div id="lap-pemenang" class="stat-value">0 dari 0</div>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Jenis</th>
+                    <th>Anggota</th>
+                    <th>Putaran</th>
+                    <th style="text-align: right;">Jumlah</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-laporan"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL TAMBAH ANGGOTA -->
+  <div id="modal-anggota" class="modal-backdrop">
+    <div class="modal-box">
+      <h2 class="brand-serif" style="margin-bottom: 16px;">Tambah Anggota Baru</h2>
+      <form onsubmit="submitTambahAnggota(event)">
+        <div class="form-group">
+          <label for="input-nama">Nama lengkap</label>
+          <input id="input-nama" type="text" class="form-control" placeholder="Contoh: Rina" required />
+        </div>
+        <div class="form-group">
+          <label for="input-umur">Umur</label>
+          <input id="input-umur" type="number" class="form-control" placeholder="Contoh: 23" min="1" max="120" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="tutupModalAnggota()">Batal</button>
+          <button type="submit" class="btn-primary btn-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toast" class="toast"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

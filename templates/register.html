@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARISAN PBO - Daftar</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="login-page">
+    <svg class="hills-bg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path fill="#96b882" d="M0,120 C360,40 720,180 1440,80 L1440,320 L0,320 Z"></path>
+      <path fill="#6d9658" d="M0,180 C480,100 960,230 1440,140 L1440,320 L0,320 Z"></path>
+      <path fill="#285135" d="M0,240 C520,190 980,260 1440,210 L1440,320 L0,320 Z"></path>
+    </svg>
+
+    <div class="login-card">
+      <h1 class="login-title brand-serif">ARISAN PBO</h1>
+      <p class="login-subtitle">Buat akun pengurus baru</p>
+
+      {% if error %}
+      <div class="alert-banner" style="margin-bottom: 16px;">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+          <label for="username">Nama pengguna</label>
+          <input id="username" name="username" type="text" class="form-control"
+                 placeholder="Minimal 3 karakter" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Kata sandi</label>
+          <input id="password" name="password" type="password" class="form-control"
+                 placeholder="Minimal 5 karakter" autocomplete="new-password" required />
+        </div>
+        <div class="form-group">
+          <label for="konfirmasi">Ulangi kata sandi</label>
+          <input id="konfirmasi" name="konfirmasi" type="password" class="form-control"
+                 placeholder="Ulangi kata sandi" autocomplete="new-password" required />
+        </div>
+        <button type="submit" class="btn-primary btn-block">Daftar</button>
+      </form>
+
+      <div class="login-footer">
+        Sudah punya akun? <a href="{{ url_for('login') }}">Masuk</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
