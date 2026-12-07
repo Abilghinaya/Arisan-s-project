@@ -1,4 +1,4 @@
-"""Entry point aplikasi web Arisan Kelompok PBO.
+"""Entry point aplikasi web Kocokin (Kelompok PBO).
 
 Aplikasi Flask ini hanya menangani presentasi/HTTP. Aturan bisnis tetap
 berada di kelas-kelas OOP (``arisan``, ``anggota``, ``pengurus``, dst.),
@@ -9,12 +9,12 @@ import hmac
 from functools import wraps
 
 import psycopg2
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import config
 from api.app import api_bp
-from database.connection import KoneksiDatabaseError, koneksi
+from database.connection import KoneksiDatabaseError, cek_koneksi, koneksi
 from repository.pengguna_repository import PenggunaRepository
 
 
@@ -54,6 +54,24 @@ def buat_app() -> Flask:
     @login_required
     def index():
         return render_template("index.html", username=session["user"])
+
+    @app.get("/health")
+    def health():
+        """Health check sederhana untuk platform deploy."""
+        try:
+            status_database = cek_koneksi()
+        except Exception:
+            status_database = False
+        kode = 200 if status_database else 503
+        return (
+            jsonify(
+                {
+                    "ok": status_database,
+                    "status": "ok" if status_database else "database_tidak_tersedia",
+                }
+            ),
+            kode,
+        )
 
     @app.route("/login", methods=["GET", "POST"])
     def login():

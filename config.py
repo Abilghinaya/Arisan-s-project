@@ -29,7 +29,7 @@ def _int_env(nama: str, default: int) -> int:
 
 
 # --- Flask ---
-SECRET_KEY = os.getenv("SECRET_KEY", "kelompok-pbo-arisan-secret-key")
+SECRET_KEY = os.getenv("SECRET_KEY", "kocokin-secret-key")
 DEBUG = os.getenv("FLASK_DEBUG", "1") == "1"
 
 # --- PostgreSQL ---

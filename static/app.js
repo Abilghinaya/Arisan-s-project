@@ -1,5 +1,5 @@
 /* ============================================================
-   Frontend Arisan Kelompok PBO
+   Frontend Kocokin (Kelompok PBO)
    Berkomunikasi dengan Flask JSON API (/api/*).
    ============================================================ */
 

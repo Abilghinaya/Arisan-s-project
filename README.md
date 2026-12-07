@@ -1,4 +1,4 @@
-# Arisan Kelompok PBO — Flask + PostgreSQL (OOP)
+# Kocokin — Aplikasi Arisan Kelompok PBO (Flask + PostgreSQL + OOP)
 
 Aplikasi web manajemen arisan keluarga yang dibangun dari kode OOP
 Kelompok PBO. Setiap kelas domain tetap berada di file terpisah,
@@ -94,7 +94,15 @@ kelompok PBO/
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
+├── .dockerignore
 ├── README.md
+│
+├── Dockerfile                     # Image produksi
+├── docker-compose.yml             # Web + PostgreSQL lokal
+├── Procfile                       # Platform berbasis Procfile
+├── render.yaml                    # Blueprint Render
+├── runtime.txt                    # Versi Python untuk platform PaaS
+├── start.sh                       # Init DB + Gunicorn
 │
 ├── api/
 │   └── app.py                     # Blueprint JSON API (/api/*)
@@ -477,6 +485,7 @@ atau
 
 | Method | Endpoint | Body | Keterangan |
 |--------|----------|------|------------|
+| `GET` | `/health` | — | Health check singkat untuk platform deploy (tanpa login) |
 | `GET` | `/api/health` | — | Cek koneksi database (tanpa login) |
 | `GET` | `/api/state` | — | State lengkap arisan untuk UI |
 | `POST` | `/api/anggota` | `{"nama": "Rina", "umur": 25}` | Tambah anggota |
@@ -664,7 +673,131 @@ penyimpanan database dan tampilan web:
 
 ---
 
-## 15. Lisensi / Penggunaan
+## 15. Deploy Online
+
+Konfigurasi produksi sudah disiapkan:
+
+- `Dockerfile` — image Python + Gunicorn.
+- `docker-compose.yml` — web + PostgreSQL untuk VPS/lokal.
+- `Procfile` — untuk platform yang membaca Procfile.
+- `render.yaml` — blueprint Render (web service + PostgreSQL).
+- `start.sh` — menjalankan `python -m database.init_db` lalu Gunicorn.
+- `runtime.txt` — versi Python untuk platform PaaS.
+
+> **Penting:** deploy ke internet tetap membutuhkan akun platform
+> (Render/Railway/VPS) atau akses push ke GitHub. Agen ini tidak bisa
+> membuat akun atau menyimpan kredensial Anda. Setelah Anda login ke
+> platform/GitHub, langkah deploy dapat dilanjutkan.
+
+### 15.1 Render (paling mudah)
+
+1. Commit dan push perubahan:
+
+   ```bash
+   cd "kelompok PBO"
+   git add .
+   git commit -m "Rename branding ke Kocokin dan siapkan deploy"
+   git push origin main
+   ```
+
+   Jika `git push` meminta login, jalankan `gh auth login` atau gunakan
+   personal access token GitHub.
+
+2. Buka salah satu:
+
+   - Dashboard Render → **New +** → **Blueprint** → pilih repo
+     `Abilghinaya/Arisan-s-project`.
+   - Atau tombol deploy:
+     `https://render.com/deploy?repo=https://github.com/Abilghinaya/Arisan-s-project`
+
+3. Render membaca `render.yaml` dan membuat:
+
+   - Web service `kocokin`
+   - PostgreSQL `kocokin-db`
+   - `DATABASE_URL` otomatis dihubungkan ke web service
+   - `SECRET_KEY` dibuat otomatis
+
+4. Tunggu build selesai, lalu buka URL `https://kocokin.onrender.com`
+   (nama akhir dapat berbeda jika sudah dipakai).
+
+Catatan Render free tier: service bisa tidur saat tidak ada trafik dan
+kuota database gratis dapat berubah. Untuk produksi stabil, gunakan
+plan berbayar.
+
+### 15.2 Railway
+
+1. Login Railway → **New Project** → **Deploy from GitHub repo**.
+2. Tambahkan **PostgreSQL** dari menu **New**.
+3. Set environment variable:
+
+   ```text
+   SECRET_KEY=<kunci-rahasia-panjang>
+   FLASK_DEBUG=0
+   DATABASE_URL=<reference ke PostgreSQL Railway>
+   ```
+
+4. Set start command: `./start.sh`.
+5. Deploy. Railway akan menjalankan inisialisasi database otomatis.
+
+### 15.3 VPS / Docker
+
+Cara tercepat di VPS yang sudah memiliki Docker:
+
+```bash
+cd "kelompok PBO"
+docker compose up -d --build
+```
+
+Aplikasi tersedia di `http://IP-VPS:8000`. Database internal berada di
+container `db` (port host `5433`).
+
+Untuk produksi:
+
+- Gunakan reverse proxy (Nginx/Caddy) + HTTPS.
+- Ganti `SECRET_KEY` dan password database pada `docker-compose.yml`.
+- Jangan ekspos port PostgreSQL ke publik.
+- Backup volume `kocokin_pgdata`.
+
+Alternatif build manual:
+
+```bash
+docker build -t kocokin .
+docker run -d --name kocokin \
+  -p 8000:8000 \
+  --env-file .env \
+  kocokin
+```
+
+### 15.4 Environment Variable Produksi
+
+| Variable | Wajib | Keterangan |
+|----------|-------|------------|
+| `SECRET_KEY` | Ya | Kunci session Flask. Gunakan nilai acak panjang. |
+| `DATABASE_URL` | Disarankan | URL PostgreSQL lengkap; menimpa konfigurasi `PG*`. |
+| `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` | Alternatif | Dipakai jika `DATABASE_URL` tidak diisi. |
+| `FLASK_DEBUG` | Tidak | Set `0` di produksi. |
+| `PORT` | Platform | Port dari platform; `start.sh` memakai `8000` jika kosong. |
+| `WEB_CONCURRENCY` | Tidak | Jumlah worker Gunicorn (default `2`). |
+| `WEB_THREADS` | Tidak | Jumlah thread per worker (default `4`). |
+
+### 15.5 Verifikasi Setelah Deploy
+
+```bash
+curl https://domain-anda/health
+```
+
+Respons sehat:
+
+```json
+{ "ok": true, "status": "ok" }
+```
+
+Lalu buka halaman login dan masuk dengan `ani` / `12345`, atau daftar
+akun baru.
+
+---
+
+## 16. Lisensi / Penggunaan
 
 Proyek ini dibuat untuk keperluan pembelajaran Pemrograman Berorientasi
 Objek dan implementasi web. Silakan dikembangkan sesuai kebutuhan.

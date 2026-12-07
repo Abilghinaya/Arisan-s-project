@@ -1,5 +1,5 @@
 -- ============================================================
--- Skema database aplikasi web Arisan Kelompok PBO
+-- Skema database aplikasi web Kocokin (Kelompok PBO)
 -- Target: PostgreSQL 14+ (diuji pada PostgreSQL 18)
 --
 -- File ini bersifat idempotent: aman dijalankan berulang kali.

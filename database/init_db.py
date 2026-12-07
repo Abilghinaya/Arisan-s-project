@@ -93,7 +93,7 @@ def reset_database(dengan_demo: bool = True) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Inisialisasi database aplikasi Arisan Kelompok PBO."
+        description="Inisialisasi database aplikasi Kocokin (Kelompok PBO)."
     )
     parser.add_argument(
         "--reset",

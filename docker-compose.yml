@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: kocokin
+      POSTGRES_USER: kocokin
+      POSTGRES_PASSWORD: kocokin
+    volumes:
+      - kocokin_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kocokin -d kocokin"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5433:5432"
+
+  web:
+    build: .
+    environment:
+      SECRET_KEY: ganti-dengan-kunci-rahasia-yang-panjang
+      FLASK_DEBUG: "0"
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: kocokin
+      PGUSER: kocokin
+      PGPASSWORD: kocokin
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  kocokin_pgdata:
